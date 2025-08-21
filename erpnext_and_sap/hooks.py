@@ -171,7 +171,8 @@ scheduler_events = {
         "* * * * *": [
             "erpnext_and_sap.api.sync_warehouses_from_sap",
             "erpnext_and_sap.api.sync_item_from_sap",
-            "erpnext_and_sap.api.sync_item_price_list_from_sap"
+            "erpnext_and_sap.api.sync_item_price_list_from_sap",
+            "erpnext_and_sap.api.sync_customers_from_sap",
         ]
     }
 }
