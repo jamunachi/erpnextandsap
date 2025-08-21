@@ -54,10 +54,10 @@ def sync_item_from_sap():
             if not item_code:
                 continue
 
-            if not frappe.db.exists("Item Group", item.get("ItemGroup")):
+            if not frappe.db.exists("Item Group", item.get("ItemGroupName")):
                 ig_doc = frappe.get_doc({
                 "doctype": "Item Group",
-                "item_group_name": item.get("ItemGroup")
+                "item_group_name": item.get("ItemGroupName")
                 })
                 ig_doc.insert(ignore_permissions=True)
 
@@ -76,14 +76,14 @@ def sync_item_from_sap():
                 "doctype": "Item",
                 "item_code": item_code,
                 "item_name": item.get("ItemName"),
-                "item_group": item.get("ItemGroup") or "All Item Groups",
-                "custom_main_group_catagory": item.get("MainGroup"),
-                "custom_item_varity": item.get("Variety"),
-                "custom_item_quality": item.get("Quality"),
-                "custom_item_packegeing_size": item.get("PackagingSize"),
+                "item_group": item.get("ItemGroupName") or "All Item Groups",
+                "custom_main_group_catagory": item.get("MainGroupValue"),
+                "custom_item_varity": item.get("VarietyValue"),
+                "custom_item_quality": item.get("QualityValue"),
+                "custom_item_packegeing_size": item.get("PackagingValue"),
                 "stock_uom": item.get("SalesUOM"),
                 "sales_uom": item.get("SalesUOM"),
-                "gst_hsn_code": "15180011",
+                "gst_hsn_code":  item.get("ChapterId") or "15180011",
                 "custom_default_warehouse": item.get("DefaultWarehouse"),
                 "custom_defult_bin_location": item.get("DefaultBinLocation"),
                 "custom_price_list_no": item.get("PriceListNo"),
@@ -136,3 +136,45 @@ def sync_item_price_list_from_sap():
 
     except requests.exceptions.RequestException as e:
         frappe.log_error(f"API Request failed: {str(e)}", "Price List Sync Script")
+
+
+@frappe.whitelist(allow_guest=True)
+def ErpMaterialRequest():
+    material_requests = frappe.db.get_list(
+        "Material Request",
+        fields=["name", "naming_series", "transaction_date", "schedule_date",
+                "custom_document_date", "custom_branch", "set_from_warehouse", "set_warehouse"],
+        ignore_permissions=True
+    )
+
+    response_data = []
+
+    for mr in material_requests:
+        doc = frappe.get_doc("Material Request", mr.name)
+        doc.flags.ignore_permissions = True  
+
+        payload = {
+            "name": doc.name,
+            "naming_series": doc.naming_series,
+            "transaction_date": str(doc.transaction_date),
+            "schedule_date": str(doc.schedule_date),
+            "custom_document_date": str(doc.custom_document_date),
+            "custom_branch": doc.custom_branch,
+            "set_from_warehouse": doc.set_from_warehouse,
+            "set_warehouse": doc.set_warehouse,
+            "items": []
+        }
+
+        for item in doc.items:
+            payload["items"].append({
+                "item_code": item.item_code,
+                "item_name": item.item_name,
+                "qty": item.qty,
+                "from_warehouse": item.from_warehouse,
+                "warehouse": item.warehouse,
+                "description": item.description
+            })
+
+        response_data.append(payload)
+
+    frappe.response["MaterialRequest"] = response_data 
