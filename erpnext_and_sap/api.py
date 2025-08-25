@@ -480,4 +480,96 @@ def ErpDeliveryNote():
                 "invoice_portion": payment_term.invoice_portion
             })         
        
-        frappe.response["SalesOrder"] = payload
+        frappe.response["DeliveryNote"] = payload
+
+
+@frappe.whitelist(allow_guest=True)
+def ErpSalesInvoice():
+    delivery_notes = frappe.db.get_list(
+        "Sales Invoice",
+        fields=["name"],
+        ignore_permissions=True
+    )
+
+    for dn in delivery_notes:
+        doc = frappe.get_doc("Delivery Note", dn.name)
+        doc.flags.ignore_permissions = True  
+
+        payload = {
+            "Document No": doc.name,
+            "series": doc.naming_series,
+            "transaction_date": str(doc.transaction_date),
+            "delivery_date": str(doc.delivery_date),
+            "VendorCode": doc.customer,
+            "VendorName": doc.customer_name,
+            "currency": doc.currency,
+            "Satus": doc.status,
+            "PostingDate": str(doc.transaction_date),
+            # "DocumentDate": str(doc.custom_document_date),
+            "branch": doc.branch,
+            # "custom_bp_reference_no": doc.custom_bp_reference_no,  
+            "due_date": str(doc.delivery_date),  
+            "conversion_rate": doc.conversion_rate,
+            "items": [],
+            "BillToAddress":[],
+            "ShipToAddress": [],
+            "PaymentTerms": [],
+        }
+
+        for item in doc.items:
+            payload["items"].append({
+                "ItemCode": item.item_code,
+                "ItemName": item.item_name,
+                "ItemDiscription": item.description,
+                "Quantity": item.qty,
+                "UnitPrice": item.rate,
+                "TaxCode": item.tax_code,
+                "TotalLC": item.amount, 
+                "WarehouseCode": item.warehouse,
+                "UoMCode": item.uom,
+                "HSNCode": item.hsn_code,
+                "BatchNo": item.batch_no,
+                "SerialNo": item.serial_no,
+                "total_before_discount": item.base_net_amount,
+                "discount_percentage": item.discount_percentage,
+                "freight": item.freight,
+                "rounding": item.base_rounding_adjustment,
+                "tax": item.base_tax_amount,
+                "total": item.base_grand_total,
+                "Remark": item.description
+            })
+
+        address = frappe.get_doc("Address", doc.customer_address)
+        address.flags.ignore_permissions = True
+        payload["BillToAddress"].append({
+            "AddressName": address.address_title,
+            "Street": address.address_line1,
+            "City": address.city,
+            "State": address.state,
+            "Country": address.country,
+            "Pincode": address.pincode,
+            "GSTIN": address.gstin
+        })
+
+        ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
+        ShipToAddress.flags.ignore_permissions = True
+        payload["ShipToAddress"].append({
+            "AddressName": ShipToAddress.address_title,
+            "Street": ShipToAddress.address_line1,
+            "City": ShipToAddress.city,
+            "State": ShipToAddress.state,
+            "Country": ShipToAddress.country,
+            "Pincode": ShipToAddress.pincode,
+            "GSTIN": ShipToAddress.gstin
+        })
+
+        for payment_term in doc.payment_schedule:
+            payload["PaymentTerms"].append({
+                "DueDate": str(payment_term.due_date),
+                "PaymentTerm": payment_term.payment_term,
+                "Amount": payment_term.payment_amount,
+                "Description": payment_term.description,
+                "invoice_portion": payment_term.invoice_portion
+            })         
+       
+        frappe.response["SalesInvoice"] = payload
