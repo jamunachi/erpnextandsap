@@ -329,6 +329,7 @@ def ErpSalesOrder():
             # "custom_bp_reference_no": doc.custom_bp_reference_no,  
             "due_date": str(doc.delivery_date),  
             "conversion_rate": doc.conversion_rate,
+            "rounding": doc.rounding_adjustment,
             "items": [],
             "BillToAddress":[],
             "ShipToAddress": [],
@@ -336,25 +337,25 @@ def ErpSalesOrder():
         }
 
         for item in doc.items:
+            hsn_code = frappe.db.get_value("Item",item.item_code, "gst_hsn_code")
             payload["items"].append({
                 "ItemCode": item.item_code,
                 "ItemName": item.item_name,
                 "ItemDiscription": item.description,
                 "Quantity": item.qty,
                 "UnitPrice": item.rate,
-                "TaxCode": item.tax_code,
+                "TaxCode": item.item_tax_template,
                 "TotalLC": item.amount, 
                 "WarehouseCode": item.warehouse,
                 "UoMCode": item.uom,
-                "HSNCode": item.hsn_code,
-                "BatchNo": item.batch_no,
-                "SerialNo": item.serial_no,
+                "HSNCode": hsn_code,
+                # "BatchNo": item.batch_no,
+                # "SerialNo": item.serial_no,
                 "total_before_discount": item.base_net_amount,
                 "discount_percentage": item.discount_percentage,
-                "freight": item.freight,
-                "rounding": item.base_rounding_adjustment,
-                "tax": item.base_tax_amount,
-                "total": item.base_grand_total,
+                # "freight": item.freight,
+                "tax": item.item_tax_rate,
+                "total": item.base_amount,
                 "Remark": item.description
             })
 
@@ -413,44 +414,42 @@ def ErpDeliveryNote():
         payload = {
             "Document No": doc.name,
             "series": doc.naming_series,
-            "transaction_date": str(doc.transaction_date),
-            "delivery_date": str(doc.delivery_date),
             "VendorCode": doc.customer,
             "VendorName": doc.customer_name,
             "currency": doc.currency,
             "Satus": doc.status,
-            "PostingDate": str(doc.transaction_date),
+            "PostingDate": str(doc.posting_date),
             # "DocumentDate": str(doc.custom_document_date),
             "branch": doc.branch,
-            # "custom_bp_reference_no": doc.custom_bp_reference_no,  
-            "due_date": str(doc.delivery_date),  
+            # "custom_bp_reference_no": doc.custom_bp_reference_no,   
             "conversion_rate": doc.conversion_rate,
+            "rounding": doc.rounding_adjustment,
             "items": [],
             "BillToAddress":[],
             "ShipToAddress": [],
-            "PaymentTerms": [],
+            "Terms": doc.tc_name ,
         }
 
         for item in doc.items:
+            hsn_code = frappe.db.get_value("Item",item.item_code, "gst_hsn_code")
             payload["items"].append({
                 "ItemCode": item.item_code,
                 "ItemName": item.item_name,
                 "ItemDiscription": item.description,
                 "Quantity": item.qty,
                 "UnitPrice": item.rate,
-                "TaxCode": item.tax_code,
+                "TaxCode": item.item_tax_template,
                 "TotalLC": item.amount, 
                 "WarehouseCode": item.warehouse,
                 "UoMCode": item.uom,
-                "HSNCode": item.hsn_code,
-                "BatchNo": item.batch_no,
-                "SerialNo": item.serial_no,
+                "HSNCode": hsn_code,
+                # "BatchNo": item.batch_no,
+                # "SerialNo": item.serial_no,
                 "total_before_discount": item.base_net_amount,
                 "discount_percentage": item.discount_percentage,
-                "freight": item.freight,
-                "rounding": item.base_rounding_adjustment,
-                "tax": item.base_tax_amount,
-                "total": item.base_grand_total,
+                # "freight": item.freight,
+                "tax": item.item_tax_rate,
+                "total": item.base_amount,
                 "Remark": item.description
             })
 
@@ -477,15 +476,6 @@ def ErpDeliveryNote():
             "Pincode": ShipToAddress.pincode,
             "GSTIN": ShipToAddress.gstin
         })
-
-        for payment_term in doc.payment_schedule:
-            payload["PaymentTerms"].append({
-                "DueDate": str(payment_term.due_date),
-                "PaymentTerm": payment_term.payment_term,
-                "Amount": payment_term.payment_amount,
-                "Description": payment_term.description,
-                "invoice_portion": payment_term.invoice_portion
-            })  
         
         response_data.append(payload)       
        
@@ -509,18 +499,17 @@ def ErpSalesInvoice():
         payload = {
             "Document No": doc.name,
             "series": doc.naming_series,
-            "transaction_date": str(doc.transaction_date),
-            "delivery_date": str(doc.delivery_date),
             "VendorCode": doc.customer,
             "VendorName": doc.customer_name,
             "currency": doc.currency,
             "Satus": doc.status,
-            "PostingDate": str(doc.transaction_date),
+            "PostingDate": str(doc.posting_date),
             # "DocumentDate": str(doc.custom_document_date),
             "branch": doc.branch,
             # "custom_bp_reference_no": doc.custom_bp_reference_no,  
-            "due_date": str(doc.delivery_date),  
+            "due_date": str(doc.due_date),  
             "conversion_rate": doc.conversion_rate,
+            "rounding": doc.rounding_adjustment,
             "items": [],
             "BillToAddress":[],
             "ShipToAddress": [],
@@ -528,25 +517,25 @@ def ErpSalesInvoice():
         }
 
         for item in doc.items:
+            hsn_code = frappe.db.get_value("Item",item.item_code, "gst_hsn_code")
             payload["items"].append({
                 "ItemCode": item.item_code,
                 "ItemName": item.item_name,
                 "ItemDiscription": item.description,
                 "Quantity": item.qty,
                 "UnitPrice": item.rate,
-                "TaxCode": item.tax_code,
+                "TaxCode": item.item_tax_template,
                 "TotalLC": item.amount, 
                 "WarehouseCode": item.warehouse,
                 "UoMCode": item.uom,
-                "HSNCode": item.hsn_code,
-                "BatchNo": item.batch_no,
-                "SerialNo": item.serial_no,
+                "HSNCode": hsn_code,
+                # "BatchNo": item.batch_no,
+                # "SerialNo": item.serial_no,
                 "total_before_discount": item.base_net_amount,
                 "discount_percentage": item.discount_percentage,
-                "freight": item.freight,
-                "rounding": item.base_rounding_adjustment,
-                "tax": item.base_tax_amount,
-                "total": item.base_grand_total,
+                # "freight": item.freight,
+                "tax": item.item_tax_rate,
+                "total": item.base_amount,
                 "Remark": item.description
             })
 
