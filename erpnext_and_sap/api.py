@@ -358,30 +358,31 @@ def ErpSalesOrder():
                 "total": item.base_amount,
                 "Remark": item.description
             })
+        if doc.customer_address:
+            address = frappe.get_doc("Address", doc.customer_address)
+            address.flags.ignore_permissions = True
+            payload["BillToAddress"].append({
+                "AddressName": address.address_title,
+                "Street": address.address_line1,
+                "City": address.city,
+                "State": address.state,
+                "Country": address.country,
+                "Pincode": address.pincode,
+                "GSTIN": address.gstin
+            })
 
-        address = frappe.get_doc("Address", doc.customer_address)
-        address.flags.ignore_permissions = True
-        payload["BillToAddress"].append({
-            "AddressName": address.address_title,
-            "Street": address.address_line1,
-            "City": address.city,
-            "State": address.state,
-            "Country": address.country,
-            "Pincode": address.pincode,
-            "GSTIN": address.gstin
-        })
-
-        ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
-        ShipToAddress.flags.ignore_permissions = True
-        payload["ShipToAddress"].append({
-            "AddressName": ShipToAddress.address_title,
-            "Street": ShipToAddress.address_line1,
-            "City": ShipToAddress.city,
-            "State": ShipToAddress.state,
-            "Country": ShipToAddress.country,
-            "Pincode": ShipToAddress.pincode,
-            "GSTIN": ShipToAddress.gstin
-        })
+        if doc.shipping_address_name:
+            ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
+            ShipToAddress.flags.ignore_permissions = True
+            payload["ShipToAddress"].append({
+                "AddressName": ShipToAddress.address_title,
+                "Street": ShipToAddress.address_line1,
+                "City": ShipToAddress.city,
+                "State": ShipToAddress.state,
+                "Country": ShipToAddress.country,
+                "Pincode": ShipToAddress.pincode,
+                "GSTIN": ShipToAddress.gstin
+            })
 
         for payment_term in doc.payment_schedule:
             payload["PaymentTerms"].append({
@@ -454,29 +455,31 @@ def ErpDeliveryNote():
                 "Remark": item.description
             })
 
-        address = frappe.get_doc("Address", doc.customer_address)
-        address.flags.ignore_permissions = True
-        payload["BillToAddress"].append({
-            "AddressName": address.address_title,
-            "Street": address.address_line1,
-            "City": address.city,
-            "State": address.state,
-            "Country": address.country,
-            "Pincode": address.pincode,
-            "GSTIN": address.gstin
-        })
+        if doc.customer_address:
+            address = frappe.get_doc("Address", doc.customer_address)
+            address.flags.ignore_permissions = True
+            payload["BillToAddress"].append({
+                "AddressName": address.address_title,
+                "Street": address.address_line1,
+                "City": address.city,
+                "State": address.state,
+                "Country": address.country,
+                "Pincode": address.pincode,
+                "GSTIN": address.gstin
+            })
 
-        ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
-        ShipToAddress.flags.ignore_permissions = True
-        payload["ShipToAddress"].append({
-            "AddressName": ShipToAddress.address_title,
-            "Street": ShipToAddress.address_line1,
-            "City": ShipToAddress.city,
-            "State": ShipToAddress.state,
-            "Country": ShipToAddress.country,
-            "Pincode": ShipToAddress.pincode,
-            "GSTIN": ShipToAddress.gstin
-        })
+        if doc.shipping_address_name:
+            ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
+            ShipToAddress.flags.ignore_permissions = True
+            payload["ShipToAddress"].append({
+                "AddressName": ShipToAddress.address_title,
+                "Street": ShipToAddress.address_line1,
+                "City": ShipToAddress.city,
+                "State": ShipToAddress.state,
+                "Country": ShipToAddress.country,
+                "Pincode": ShipToAddress.pincode,
+                "GSTIN": ShipToAddress.gstin
+            })
         
         response_data.append(payload)       
        
