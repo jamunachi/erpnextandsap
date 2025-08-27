@@ -136,19 +136,18 @@ def sync_item_price_list_from_sap():
         frappe.log_error(f"API Request failed: {str(e)}", "Price List Sync Script")
 
 
-@frappe.whitelist(allow_guest=True)
-def ErpMaterialRequest():
+@frappe.whitelist()
+def erpmaterialrequest():
+    frappe.set_user("Administrator")
     material_requests = frappe.db.get_list(
         "Material Request",
         fields=["name"],
-        ignore_permissions=True
     )
 
     response_data = []
 
     for mr in material_requests:
         doc = frappe.get_doc("Material Request", mr.name)
-        doc.flags.ignore_permissions = True  
 
         payload = {
             "name": doc.name,
@@ -298,19 +297,17 @@ def sync_customers_from_sap():
         frappe.db.commit()
 
 
-@frappe.whitelist(allow_guest=True)
-def ErpSalesOrder():
+@frappe.whitelist()
+def erpsalesorder():
     seles_orders = frappe.db.get_list(
         "Sales Order",
         fields=["name"],
-        ignore_permissions=True
     )
 
     response_data = []
 
     for so in seles_orders:
         doc = frappe.get_doc("Sales Order", so.name)
-        doc.flags.ignore_permissions = True  
 
         payload = {
             "Document No": doc.name,
@@ -358,7 +355,6 @@ def ErpSalesOrder():
             })
 
         address = frappe.get_doc("Address", doc.customer_address)
-        address.flags.ignore_permissions = True
         payload["BillToAddress"].append({
             "AddressName": address.address_title,
             "Street": address.address_line1,
@@ -370,7 +366,6 @@ def ErpSalesOrder():
         })
 
         ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
-        ShipToAddress.flags.ignore_permissions = True
         payload["ShipToAddress"].append({
             "AddressName": ShipToAddress.address_title,
             "Street": ShipToAddress.address_line1,
@@ -395,19 +390,18 @@ def ErpSalesOrder():
     frappe.response["SalesOrder"] = response_data
 
 
-@frappe.whitelist(allow_guest=True)
-def ErpDeliveryNote():
+@frappe.whitelist()
+def erpdeliverynote():
+    frappe.set_user("Administrator")
     delivery_notes = frappe.db.get_list(
         "Delivery Note",
         fields=["name"],
-        ignore_permissions=True
     )
 
     response_data = []
 
     for dn in delivery_notes:
         doc = frappe.get_doc("Delivery Note", dn.name)
-        doc.flags.ignore_permissions = True  
 
         payload = {
             "Document No": doc.name,
@@ -452,7 +446,6 @@ def ErpDeliveryNote():
             })
 
         address = frappe.get_doc("Address", doc.customer_address)
-        address.flags.ignore_permissions = True
         payload["BillToAddress"].append({
             "AddressName": address.address_title,
             "Street": address.address_line1,
@@ -464,7 +457,6 @@ def ErpDeliveryNote():
         })
 
         ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
-        ShipToAddress.flags.ignore_permissions = True
         payload["ShipToAddress"].append({
             "AddressName": ShipToAddress.address_title,
             "Street": ShipToAddress.address_line1,
@@ -480,19 +472,17 @@ def ErpDeliveryNote():
     frappe.response["DeliveryNote"] = response_data
 
 
-@frappe.whitelist(allow_guest=True)
-def ErpSalesInvoice():
+@frappe.whitelist()
+def erpsalesinvoice():
     delivery_notes = frappe.db.get_list(
         "Sales Invoice",
         fields=["name"],
-        ignore_permissions=True
     )
 
     response_data = []
 
     for dn in delivery_notes:
         doc = frappe.get_doc("Delivery Note", dn.name)
-        doc.flags.ignore_permissions = True  
 
         payload = {
             "Document No": doc.name,
@@ -538,7 +528,6 @@ def ErpSalesInvoice():
             })
 
         address = frappe.get_doc("Address", doc.customer_address)
-        address.flags.ignore_permissions = True
         payload["BillToAddress"].append({
             "AddressName": address.address_title,
             "Street": address.address_line1,
@@ -550,7 +539,6 @@ def ErpSalesInvoice():
         })
 
         ShipToAddress = frappe.get_doc("Address", doc.shipping_address_name)
-        ShipToAddress.flags.ignore_permissions = True
         payload["ShipToAddress"].append({
             "AddressName": ShipToAddress.address_title,
             "Street": ShipToAddress.address_line1,
