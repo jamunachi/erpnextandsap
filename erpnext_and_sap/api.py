@@ -1,8 +1,6 @@
 import frappe
 import requests
-
-import frappe
-import requests
+from frappe import _
 
 @frappe.whitelist()
 def sync_warehouses_from_sap():
