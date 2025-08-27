@@ -307,6 +307,9 @@ def ErpSalesOrder():
         fields=["name"],
         ignore_permissions=True
     )
+
+    response_data = []
+
     for so in seles_orders:
         doc = frappe.get_doc("Sales Order", so.name)
         doc.flags.ignore_permissions = True  
@@ -386,9 +389,11 @@ def ErpSalesOrder():
                 "Amount": payment_term.payment_amount,
                 "Description": payment_term.description,
                 "invoice_portion": payment_term.invoice_portion
-            })         
+            }) 
+
+        response_data.append(payload)        
        
-        frappe.response["SalesOrder"] = payload
+    frappe.response["SalesOrder"] = response_data
 
 
 @frappe.whitelist(allow_guest=True)
@@ -399,6 +404,8 @@ def ErpDeliveryNote():
         ignore_permissions=True
     )
 
+    response_data = []
+
     for dn in delivery_notes:
         doc = frappe.get_doc("Delivery Note", dn.name)
         doc.flags.ignore_permissions = True  
@@ -478,9 +485,11 @@ def ErpDeliveryNote():
                 "Amount": payment_term.payment_amount,
                 "Description": payment_term.description,
                 "invoice_portion": payment_term.invoice_portion
-            })         
+            })  
+        
+        response_data.append(payload)       
        
-        frappe.response["DeliveryNote"] = payload
+    frappe.response["DeliveryNote"] = response_data
 
 
 @frappe.whitelist(allow_guest=True)
@@ -491,6 +500,8 @@ def ErpSalesInvoice():
         ignore_permissions=True
     )
 
+    response_data = []
+
     for dn in delivery_notes:
         doc = frappe.get_doc("Delivery Note", dn.name)
         doc.flags.ignore_permissions = True  
@@ -570,6 +581,8 @@ def ErpSalesInvoice():
                 "Amount": payment_term.payment_amount,
                 "Description": payment_term.description,
                 "invoice_portion": payment_term.invoice_portion
-            })         
+            })     
+
+        response_data.append(payload)    
        
-        frappe.response["SalesInvoice"] = payload
+    frappe.response["SalesInvoice"] = response_data
