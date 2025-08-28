@@ -246,7 +246,7 @@ def sync_customers_from_sap():
 
                     address_data = {
                         "doctype": "Address",
-                        "address_title": addr["AddressName"],
+                        "address_title": customer.name,
                         "address_type": "Billing" if addr["AddressType"] == "B" else "Shipping",
                         "address_line1": addr["Street"],
                         "city": addr["City"],
