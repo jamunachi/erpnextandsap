@@ -216,12 +216,13 @@ def sync_customers_from_sap():
     customers = data.get("Customers", [])
 
     for cust in customers:
-        if frappe.db.exists("Customer", {"customer_code": cust["CardCode"]}):
+        if frappe.db.exists("Customer", {"custom_card_code": cust["CardName"]}):
             continue
 
         customer = frappe.get_doc({
             "doctype": "Customer",
             "customer_name": cust["CardName"],
+            "custom_card_code": cust["CardCode"],
             "customer_type": "Company" if cust["CardType"] == "C" else "Individual",
             "customer_group": "All Customer Groups",  
             "territory": "All Territories",           
