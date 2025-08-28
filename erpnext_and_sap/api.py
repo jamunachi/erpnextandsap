@@ -216,7 +216,7 @@ def sync_customers_from_sap():
     customers = data.get("Customers", [])
 
     for cust in customers:
-        if frappe.db.exists("Customer", {"custom_card_code": cust["CardName"]}):
+        if frappe.db.exists("Customer", {"custom_card_code": cust["CardCode"]}):
             continue
 
         customer = frappe.get_doc({
@@ -232,6 +232,7 @@ def sync_customers_from_sap():
             "disabled": 1 if cust.get("FrozenFor") == "Y" else 0,
             "custom_sales_employee": cust.get("SalesEmployeeCode", ""),  # custom field
         })
+        customer.insert(ignore_permissions=True)
 
         # Add Addresses (child table in Address doctype)
         for addr in cust.get("Addresses", []):
@@ -294,10 +295,7 @@ def sync_customers_from_sap():
                 }]
             })
             contact.insert(ignore_permissions=True)
-
-        # Save customer
-        customer.insert(ignore_permissions=True)
-        frappe.db.commit()
+                 
 
 
 @frappe.whitelist(allow_guest=True)
