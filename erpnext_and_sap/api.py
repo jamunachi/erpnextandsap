@@ -223,7 +223,7 @@ def sync_customers_from_sap():
             customer = frappe.get_doc({
                 "doctype": "Customer",
                 "customer_name": cust["CardName"],
-                "custom_card_code": cust["CardCode"],
+                "__newname": cust["CardCode"],
                 "customer_type": "Company" if cust["CardType"] == "C" else "Individual",
                 "customer_group": "All Customer Groups",
                 "territory": "All Territories",
