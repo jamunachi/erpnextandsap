@@ -216,54 +216,35 @@ def sync_customers_from_sap():
     customers = data.get("Customers", [])
 
     for cust in customers:
-        if frappe.db.exists("Customer", {"custom_card_code": cust["CardCode"]}):
-            continue
+        try:
+            if frappe.db.exists("Customer", {"custom_card_code": cust["CardCode"]}):
+                continue
 
-        customer = frappe.get_doc({
-            "doctype": "Customer",
-            "customer_name": cust["CardName"],
-            "custom_card_code": cust["CardCode"],
-            "customer_type": "Company" if cust["CardType"] == "C" else "Individual",
-            "customer_group": "All Customer Groups",  
-            "territory": "All Territories",           
-            "default_currency": cust.get("Currency", "INR"),
-            "email_id": cust.get("Email", ""),
-            "mobile_no": cust.get("Cellular", ""),
-            "disabled": 1 if cust.get("FrozenFor") == "Y" else 0,
-            "custom_sales_employee": cust.get("SalesEmployeeCode", ""),  # custom field
-        })
-        customer.insert(ignore_permissions=True)
+            customer = frappe.get_doc({
+                "doctype": "Customer",
+                "customer_name": cust["CardName"],
+                "custom_card_code": cust["CardCode"],
+                "customer_type": "Company" if cust["CardType"] == "C" else "Individual",
+                "customer_group": "All Customer Groups",
+                "territory": "All Territories",
+                "default_currency": cust.get("Currency", "INR"),
+                "email_id": cust.get("Email", ""),
+                "mobile_no": cust.get("Cellular", ""),
+                "disabled": 1 if cust.get("FrozenFor") == "Y" else 0,
+                "custom_sales_employee": cust.get("SalesEmployeeCode", ""),
+            })
+            customer.insert(ignore_permissions=True)
 
-        # Add Addresses (child table in Address doctype)
-        for addr in cust.get("Addresses", []):
-            state_code = addr.get("State")
-            country_code = addr.get("Country")
+            # ----------------- Addresses -----------------
+            for addr in cust.get("Addresses", []):
+                try:
+                    state_code = addr.get("State")
+                    country_code = addr.get("Country")
 
-            state_name = STATE_MAP.get(state_code, state_code)      # fallback: code if not found
-            country_name = COUNTRY_MAP.get(country_code, country_code)
+                    state_name = STATE_MAP.get(state_code, state_code)
+                    country_name = COUNTRY_MAP.get(country_code, country_code)
 
-            try:
-                address = frappe.get_doc({
-                    "doctype": "Address",
-                    "address_title": addr["AddressName"],
-                    "address_type": "Billing" if addr["AddressType"] == "B" else "Shipping",
-                    "address_line1": addr["Street"],
-                    "city": addr["City"],
-                    "state": state_name,
-                    "pincode": addr["ZipCode"],
-                    "country": country_name,
-                    "gstin": addr.get("GSTRegistrationNo", ""),
-                    "links": [{
-                        "link_doctype": "Customer",
-                        "link_name": cust["CardName"]
-                    }]
-                })
-                address.insert(ignore_permissions=True)
-
-            except frappe.exceptions.ValidationError as e:
-                if "Invalid GSTIN" in str(e):
-
-                    address = frappe.get_doc({
+                    address_data = {
                         "doctype": "Address",
                         "address_title": addr["AddressName"],
                         "address_type": "Billing" if addr["AddressType"] == "B" else "Shipping",
@@ -272,29 +253,51 @@ def sync_customers_from_sap():
                         "state": state_name,
                         "pincode": addr["ZipCode"],
                         "country": country_name,
+                        "gstin": addr.get("GSTRegistrationNo", ""),
                         "links": [{
                             "link_doctype": "Customer",
-                            "link_name": cust["CardName"]
+                            "link_name": customer.name  # use name not CardName
+                        }]
+                    }
+
+                    try:
+                        address = frappe.get_doc(address_data)
+                        address.insert(ignore_permissions=True)
+
+                    except frappe.exceptions.ValidationError as e:
+                        if "Invalid GSTIN" in str(e):
+                            address_data.pop("gstin", None)
+                            address = frappe.get_doc(address_data)
+                            address.insert(ignore_permissions=True)
+                        else:
+                            raise
+
+                except Exception as e:
+                    frappe.log_error(frappe.get_traceback(), f"Address Creation Failed for {cust['CardCode']}")
+
+            # ----------------- Contacts -----------------
+            for con in cust.get("Contacts", []):
+                try:
+                    contact = frappe.get_doc({
+                        "doctype": "Contact",
+                        "first_name": con.get("FirstName"),
+                        "last_name": con.get("LastName"),
+                        "email_id": con.get("Email"),
+                        "mobile_no": con.get("Cellular"),
+                        "links": [{
+                            "link_doctype": "Customer",
+                            "link_name": customer.name
                         }]
                     })
-                    address.insert(ignore_permissions=True)
-                else:
-                    raise e
+                    contact.insert(ignore_permissions=True)
 
-        # Add Contacts (child table in Contact doctype)
-        for con in cust.get("Contacts", []):
-            contact = frappe.get_doc({
-                "doctype": "Contact",
-                "first_name": con.get("FirstName"),
-                "last_name": con.get("LastName"),
-                "email_id": con.get("Email"),
-                "mobile_no": con.get("Cellular"),
-                "links": [{
-                    "link_doctype": "Customer",
-                    "link_name": cust["CardName"]
-                }]
-            })
-            contact.insert(ignore_permissions=True)
+                except Exception as e:
+                    frappe.log_error(frappe.get_traceback(), f"Contact Creation Failed for {cust['CardCode']}")
+
+        except Exception as e:
+            # If entire customer creation fails, log and move to next
+            frappe.log_error(frappe.get_traceback(), f"Customer Creation Failed for {cust.get('CardCode')} - {cust.get('CardName')}")
+            continue
                  
 
 
