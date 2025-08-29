@@ -217,7 +217,7 @@ def sync_customers_from_sap():
 
     for cust in customers:
         try:
-            if frappe.db.exists("Customer", {"custom_card_code": cust["CardCode"]}):
+            if frappe.db.exists("Customer", {"name": cust["CardCode"]}):
                 continue
 
             customer = frappe.get_doc({
