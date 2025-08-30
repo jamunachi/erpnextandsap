@@ -141,9 +141,9 @@ doc_events = {
 	"Material Request": {
         "after_insert": "erpnext_and_sap.event.material_request.push_material_request_to_sap"
     },
-    # "Sales Order": {
-    #     "after_insert": "erpnext_and_sap.event.sales_order.push_sales_order_to_sap"
-    # }
+    "Sales Order": {
+        "after_insert": "erpnext_and_sap.event.sales_order.push_sales_order_to_sap"
+    }
 }
 # Scheduled Tasks
 # ---------------
